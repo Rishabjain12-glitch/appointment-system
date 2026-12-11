@@ -9,7 +9,7 @@ A small clinic app: the doctor registers patients and calls them in, and a waiti
   - **Version B (`/ks/`)**: the appointments table is built with KeshavSoft's `json-to-dom-table`.
 - **Sync:** the display page asks the server every 2 seconds (HTTP polling).
 
-**Live demo:** https://claude.ai/artifact/FNBH5oBixGEDxTtPo4XqzY: the same screens and rules, running fully in the browser (see `demo/`). The demo keeps data in your browser's storage instead of the JSON file, because a static page can't run Node.js. The real app is the Node.js server below.
+**Live demo:** https://rishabjain12-glitch.github.io/appointment-system/: the same screens and rules, running fully in the browser (see `demo/`). The demo keeps data in your browser's storage instead of the JSON file, because a static page can't run Node.js. The real app is the Node.js server below.
 
 ---
 
@@ -165,7 +165,8 @@ No other third-party packages are used. The sounds use the browser's built-in We
 appointment-system/
 ├── app.js
 ├── start.command                     macOS double-click starter
-├── demo/                             in-browser version used for the live demo link (npm run build:demo)
+├── demo/                             in-browser version used for the live demo (npm run build:demo)
+├── docs/index.html                   copy of the demo, served by GitHub Pages
 ├── config.json                       kschema DataPath / SchemaPath
 ├── Config/Schemas/appointments.json  field rules
 ├── Data/appointments.json            created at runtime
