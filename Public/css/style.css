@@ -1,0 +1,114 @@
+/* One shared, minimal, Google-style look for every page.
+   It also styles the Bootstrap-style class names that json-to-dom-table
+   emits (table, btn, ...), so Version B needs no Bootstrap download. */
+
+:root {
+    --blue: #1a73e8;
+    --blue-hover: #1765cc;
+    --text: #202124;
+    --muted: #5f6368;
+    --line: #dadce0;
+    --surface: #f8f9fa;
+    --error: #d93025;
+
+    --waiting-bg: #fef7e0;  --waiting-fg: #b06000;
+    --called-bg: #e8f0fe;   --called-fg: #1967d2;
+    --done-bg: #e6f4ea;     --done-fg: #137333;
+
+    font-family: "Google Sans", "Google Sans Text", Roboto, "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+    color: var(--text);
+    background: #fff;
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; line-height: 1.5; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+/* ---------- top bar ---------- */
+.topbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 32px; border-bottom: 1px solid var(--line);
+}
+.brand { font-size: 20px; font-weight: 500; color: var(--text); }
+.brand span { color: var(--muted); font-weight: 400; }
+.topbar nav { display: flex; gap: 24px; font-size: 14px; }
+.topbar nav a { color: var(--muted); font-weight: 500; }
+.topbar nav a.active { color: var(--blue); }
+
+main { max-width: 960px; margin: 0 auto; padding: 40px 32px 64px; }
+h1 { font-size: 32px; font-weight: 400; margin: 0 0 4px; letter-spacing: -0.2px; }
+h2 { font-size: 18px; font-weight: 500; margin: 0 0 16px; }
+.subtitle { color: var(--muted); margin: 0 0 32px; }
+
+.card { border: 1px solid var(--line); border-radius: 16px; padding: 24px; margin-bottom: 24px; }
+
+/* ---------- registration form ---------- */
+.form-row { display: flex; gap: 12px; flex-wrap: wrap; align-items: flex-start; }
+.field { flex: 1 1 220px; display: flex; flex-direction: column; gap: 6px; }
+.field label { font-size: 13px; color: var(--muted); font-weight: 500; }
+.field input {
+    font: inherit; font-size: 15px; padding: 11px 14px;
+    border: 1px solid var(--line); border-radius: 8px; outline: none;
+}
+.field input:focus { border-color: var(--blue); box-shadow: 0 0 0 1px var(--blue); }
+.form-row .actions { align-self: flex-end; }
+.message { min-height: 22px; margin: 12px 0 0; font-size: 14px; color: var(--muted); }
+.message.ok { color: var(--done-fg); }
+.message.error { color: var(--error); }
+
+/* ---------- buttons (also used by json-to-dom-table's .btn classes) ---------- */
+.btn, button.primary {
+    font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
+    border-radius: 999px; padding: 8px 20px; border: 1px solid var(--line);
+    background: #fff; color: var(--blue); transition: background .15s, box-shadow .15s;
+}
+.btn:hover:not(:disabled), button.primary:hover:not(:disabled) { background: #f6fafe; }
+button.primary, .btn-primary { background: var(--blue); color: #fff; border-color: var(--blue); }
+button.primary:hover:not(:disabled), .btn-primary:hover:not(:disabled) {
+    background: var(--blue-hover); box-shadow: 0 1px 3px rgba(60,64,67,.3);
+}
+button.primary { padding: 11px 24px; }
+.btn-sm { padding: 6px 16px; font-size: 13px; }
+.btn:disabled { color: #bdc1c6; background: #fff; border-color: #f1f3f4; cursor: default; }
+.btn-primary:disabled { background: #f1f3f4; border-color: #f1f3f4; }
+
+/* ---------- appointments table (plain version + json-to-dom-table) ---------- */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th {
+    text-align: left; font-weight: 500; color: var(--muted); font-size: 12px;
+    letter-spacing: .3px; padding: 10px 12px; border-bottom: 1px solid var(--line);
+}
+td { padding: 12px; border-bottom: 1px solid #f1f3f4; vertical-align: middle; }
+tbody tr:hover { background: var(--surface); }
+td.num, th.num { width: 64px; }
+td.actions-cell { white-space: nowrap; text-align: right; }
+td.actions-cell .btn + .btn { margin-left: 6px; }
+.empty { color: var(--muted); text-align: center; padding: 32px; }
+
+/* status chips */
+.chip { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 12px; font-weight: 500; }
+.chip.Waiting   { background: var(--waiting-bg); color: var(--waiting-fg); }
+.chip.Called    { background: var(--called-bg);  color: var(--called-fg); }
+.chip.Completed { background: var(--done-bg);    color: var(--done-fg); }
+
+/* ---------- display screen ---------- */
+.display main { max-width: 760px; text-align: center; padding-top: 56px; }
+.now-label { text-transform: uppercase; letter-spacing: 2px; font-size: 13px; color: var(--muted); font-weight: 500; }
+.now-number { font-size: 120px; line-height: 1.1; font-weight: 400; color: var(--blue); margin: 16px 0 4px; }
+.now-name { font-size: 36px; margin: 0 0 40px; }
+.now-empty { font-size: 24px; color: var(--muted); margin: 48px 0; }
+.latest { display: inline-flex; gap: 12px; align-items: center; padding: 14px 24px; border: 1px solid var(--line); border-radius: 999px; font-size: 15px; }
+.latest .muted, .muted { color: var(--muted); }
+.live { margin-top: 32px; font-size: 12px; color: var(--muted); }
+.live::before { content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #34a853; margin-right: 8px; vertical-align: middle; }
+.live.offline::before { background: var(--error); }
+.flash { animation: flash 1.2s ease-out; }
+@keyframes flash { from { background: var(--called-bg); } to { background: transparent; } }
+
+/* ---------- landing ---------- */
+.links { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+.links a.card { display: block; color: var(--text); margin: 0; transition: box-shadow .15s; }
+.links a.card:hover { text-decoration: none; box-shadow: 0 1px 6px rgba(60,64,67,.2); }
+.links a.card strong { display: block; font-weight: 500; font-size: 17px; margin-bottom: 4px; color: var(--blue); }

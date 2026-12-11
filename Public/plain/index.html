@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctor · Plain</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Clinic <span>Appointments</span></a>
+        <nav>
+            <a href="/plain/" class="active">Doctor · Plain</a>
+            <a href="/ks/">Doctor · KeshavSoft UI</a>
+            <a href="/display.html">Display</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Doctor</h1>
+        <p class="subtitle">Version A — table built with plain JavaScript.</p>
+        <section class="card">
+            <h2>Register a patient</h2>
+            <form id="register-form" class="form-row" autocomplete="off">
+                <div class="field">
+                    <label for="name">Patient name</label>
+                    <input id="name" name="name" required placeholder="e.g. Asha Verma">
+                </div>
+                <div class="field">
+                    <label for="mobile">Mobile number</label>
+                    <input id="mobile" name="mobile" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" title="Exactly 10 digits">
+                </div>
+                <div class="actions"><button class="primary" type="submit">Register</button></div>
+            </form>
+            <p id="message" class="message" role="status"></p>
+        </section>
+        <section class="card">
+            <h2>Appointments</h2>
+            <div id="list" class="table-wrap"></div>
+        </section>
+    </main>
+    <script type="module" src="/plain/doctor.js"></script>
+</body>
+</html>

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Doctor · KeshavSoft UI</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500&display=swap" rel="stylesheet">
+    <link rel="icon" href="data:,">
+    <link rel="stylesheet" href="/css/style.css">
+    <!-- The browser cannot find npm packages by name on its own.
+         This import map is its "phone book": package name -> file our server shares
+         from node_modules (see src/routes.js). -->
+    <script type="importmap">
+    {
+        "imports": {
+                "@keshavsoft/json-to-dom": "/node_modules/@keshavsoft/json-to-dom/src/index.js",
+                "@keshavsoft/json-to-tag": "/node_modules/@keshavsoft/json-to-tag/src/index.js",
+                "declarative-definitions": "/node_modules/declarative-definitions/src/index.js",
+                "declarative-instructions-multi": "/node_modules/declarative-instructions-multi/src/index.js",
+                "declarative-instructions-single": "/node_modules/declarative-instructions-single/src/index.js",
+                "declarative-spec": "/node_modules/declarative-spec/src/index.js",
+                "declarative-spec-base": "/node_modules/declarative-spec-base/src/index.js",
+                "dom-primitive-bindings": "/node_modules/dom-primitive-bindings/src/index.js",
+                "dom-primitive-controller": "/node_modules/dom-primitive-controller/src/index.js",
+                "dom-primitive-engine": "/node_modules/dom-primitive-engine/src/index.js",
+                "json-renderers-build-table": "/node_modules/json-renderers-build-table/src/index.js",
+                "json-renderers-run-instructions": "/node_modules/json-renderers-run-instructions/src/index.js",
+                "json-renderers-run-instructions-steps": "/node_modules/json-renderers-run-instructions-steps/src/index.js",
+                "json-renderers-run-instructions-steps-single": "/node_modules/json-renderers-run-instructions-steps-single/src/index.js",
+                "json-to-dom-table": "/node_modules/json-to-dom-table/src/index.js",
+                "json-to-tag-validate": "/node_modules/json-to-tag-validate/src/index.js",
+                "json-transformer-funcs-one-dimension": "/node_modules/json-transformer-funcs-one-dimension/src/index.js",
+                "json-transformer-funcs-primitive": "/node_modules/json-transformer-funcs-primitive/src/index.js",
+                "json-transformer-funcs-two-dimensions": "/node_modules/json-transformer-funcs-two-dimensions/src/index.js",
+                "json-traversal": "/node_modules/json-traversal/src/index.js",
+                "jsonpathly": "/node_modules/jsonpathly/dist/index.mjs",
+                "spec-repo": "/node_modules/spec-repo/src/index.js",
+                "spec-to-dom": "/node_modules/spec-to-dom/src/index.js"
+        }
+    }
+    </script>
+</head>
+<body>
+    <header class="topbar">
+        <a class="brand" href="/">Clinic <span>Appointments</span></a>
+        <nav>
+            <a href="/plain/">Doctor · Plain</a>
+            <a href="/ks/" class="active">Doctor · KeshavSoft UI</a>
+            <a href="/display.html">Display</a>
+        </nav>
+    </header>
+    <main>
+        <h1>Doctor</h1>
+        <p class="subtitle">Version B — table built with KeshavSoft json-to-dom-table.</p>
+        <section class="card">
+            <h2>Register a patient</h2>
+            <form id="register-form" class="form-row" autocomplete="off">
+                <div class="field">
+                    <label for="name">Patient name</label>
+                    <input id="name" name="name" required placeholder="e.g. Asha Verma">
+                </div>
+                <div class="field">
+                    <label for="mobile">Mobile number</label>
+                    <input id="mobile" name="mobile" required inputmode="numeric" pattern="[0-9]{10}" maxlength="10" placeholder="10 digits" title="Exactly 10 digits">
+                </div>
+                <div class="actions"><button class="primary" type="submit">Register</button></div>
+            </form>
+            <p id="message" class="message" role="status"></p>
+        </section>
+        <section class="card">
+            <h2>Appointments</h2>
+            <div id="list" class="table-wrap"></div>
+        </section>
+    </main>
+    <script type="module" src="/ks/doctor.js"></script>
+</body>
+</html>

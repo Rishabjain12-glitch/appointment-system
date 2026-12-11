@@ -1,0 +1,11 @@
+{
+  "tableName": "appointments",
+  "columns": [
+    { "field": "pk", "title": "Appointment No", "primary": true },
+    { "field": "name", "title": "Name", "type": "text", "isInput": true, "isConsider": true },
+    { "field": "mobile", "title": "Mobile", "type": "text", "isInput": true, "isConsider": true, "pattern": "^[0-9]{10}$" },
+    { "field": "status", "title": "Status", "type": "text", "isInput": true, "isConsider": true, "enum": ["Waiting", "Called", "Completed"] },
+    { "field": "createdAt", "title": "Created At", "type": "text" },
+    { "field": "updatedAt", "title": "Updated At", "type": "text" }
+  ]
+}
