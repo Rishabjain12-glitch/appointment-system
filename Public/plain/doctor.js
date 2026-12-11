@@ -1,5 +1,6 @@
 // Version A: the appointments table is built with plain browser JavaScript.
 import { api, setupRegisterForm } from "/js/api.js";
+import { startDoctorLive } from "/js/doctorLive.js";
 
 const list = document.getElementById("list");
 const { show } = setupRegisterForm({ onRegistered: refresh });
@@ -82,3 +83,4 @@ async function refresh() {
 }
 
 refresh();
+startDoctorLive(refresh); // WebSocket: refresh whenever the server reports a change

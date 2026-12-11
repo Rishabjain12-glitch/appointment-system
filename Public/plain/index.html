@@ -22,6 +22,11 @@
     <main>
         <h1>Doctor</h1>
         <p class="subtitle">Version A — table built with plain JavaScript.</p>
+        <p class="live-row">
+            <span id="live-dot" class="dot"></span><span id="live-text">Connecting…</span>
+            <span class="sep">·</span><span id="screens-text">No display screens connected</span>
+            <span class="sep">·</span><a href="/display.html" target="_blank" rel="noopener">Open another display screen</a>
+        </p>
         <section class="card">
             <h2>Register a patient</h2>
             <form id="register-form" class="form-row" autocomplete="off">
@@ -42,6 +47,7 @@
             <div id="list" class="table-wrap"></div>
         </section>
     </main>
+    <footer class="site-footer">For any queries, please don't contact Rishab Jain.</footer>
     <script type="module" src="/plain/doctor.js"></script>
 </body>
 </html>

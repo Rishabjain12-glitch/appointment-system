@@ -53,7 +53,7 @@ Appointments are saved in `Data/appointments.json`. The file is created automati
 **Display page**
 - Shows the currently called appointment (number and name).
 - Shows the latest status change (for example "#1 Asha Verma: Completed").
-- Updates on its own within 2 seconds when the doctor calls someone, with no refresh needed.
+- Updates **instantly** (WebSocket) when the doctor calls someone, with no refresh needed.
 - Mobile numbers are never sent to the display, because that screen is public.
 
 ---
@@ -73,13 +73,31 @@ Considered but not used:
 - The hosted CDN builds (`keshavsoft.github.io/.../dist/v5`) are older than the npm release (v21), so this project serves the npm version itself.
 - No KeshavSoft package handles server-to-browser sync. `monaco-json-studio-preview` uses `BroadcastChannel`, which only works between tabs of one browser, so a separate display screen can't use it. This project uses polling instead.
 
-### Other dependency
+### Bonus features (all four are done)
+
+| Bonus | How it works |
+|---|---|
+| **WebSocket real-time updates** | The server (`src/realtime.js`) keeps a WebSocket at `/ws`. After every change it sends the new display state to every open page, so a call shows up in about 5-15 ms. If the connection drops, the page shows "Connection lost: retrying…", reconnects with a growing delay (0.5 s up to 5 s) and polls `/api/display` every 3 s meanwhile. |
+| **Audio announcements** | When a *new* call arrives, a screen that has sound enabled plays a synthesized drum-and-horn fanfare (Web Audio) and then speaks a royal-court line in a deep, slow voice (browser speech synthesis), for example "Hear ye, hear ye! Appointment number 3. Meera Nair. The healer awaits thee. Come forth!". Browsers only allow sound after a click, so each display has an **Enable announcements** button and a **Test sound** button. |
+| **Multiple display screens** | Open `/display.html` as many times as you like (other rooms, other devices on the same network). Each one gets a name (`?screen=Reception` or "Screen 1, 2…"), all update together, and the doctor page shows "N display screens connected: names". |
+| **Refresh recovery** | A refreshed or newly opened display receives the current state on connect and shows the current appointment straight away. It does **not** announce it again, because only a call newer than the one it already knows counts as new. The screen name is kept in `sessionStorage`. |
+
+**About the "Bahubali" voice.** The announcements use an original epic royal-court style (a war drum, a horn, and lines such as "Hear ye, hear ye!"). No audio, music, voice or dialogue from the film is used, because that material is copyrighted. The tone comes from the wording, the fanfare, and a slow, low-pitched voice (rate 0.82, pitch 0.55). Which voices exist depends on the browser and operating system; some browsers ignore pitch.
+
+Where the bonus code lives:
+- `src/realtime.js`: WebSocket server, screen list, heartbeat (ping every 25 s), 1 KB message limit, screen names cleaned to letters, digits, space and `_ . -` (max 30).
+- `Public/js/live.js`: browser connection with reconnect and polling fallback.
+- `Public/js/announce.js`: fanfare, voice choice and the royal-court lines.
+- `Public/js/doctorLive.js`: the "Live" dot and screen list on the doctor pages.
+
+### Other dependencies
 
 | Package | Why |
 |---|---|
 | `express` | The web server. KeshavSoft's own CRUD template (`express-todo simpleWithCrud`) uses Express with kschema, so it's the KeshavSoft-standard choice. It provides static files, JSON body parsing and routing in a few readable lines. |
+| `ws` | The WebSocket server for the real-time bonus. I searched npm for KeshavSoft packages (about 228) and found none for WebSockets, so a small, well-known library was needed. `ws` has no dependencies of its own and is the usual choice with Express. The browser side uses the built-in `WebSocket`. |
 
-No other third-party packages are used. Polling uses the browser's standard `fetch` and `setTimeout`.
+No other third-party packages are used. The sounds use the browser's built-in Web Audio and speech synthesis.
 
 ---
 
@@ -109,8 +127,12 @@ No other third-party packages are used. Polling uses the browser's standard `fet
  Browser                               Server (Node.js)                     Disk
  ───────                               ────────────────                     ────
  Doctor page (A or B) ──fetch──▶  src/routes.js  ──▶ src/appointmentService.js ──▶ kschema ──▶ Data/appointments.json
- Display page ── every 2 s ──▶   GET /api/display        (business rules)
+                                         │ after each change
+ Display page(s) ◀── WebSocket /ws ── src/realtime.js ◀┘   (state + screen list pushed to every page)
+                  └─ fallback: GET /api/display every 3 s while disconnected
 ```
+
+- **`src/realtime.js`** shares the same HTTP server as Express and pushes `state` and `screens` messages. Mobile numbers are never in them.
 
 - **`app.js`** prepares storage (creates `Data/`, gives kschema absolute paths), sets up routes and starts the server.
 - **`src/routes.js`** only translates HTTP to service calls and turns errors into JSON (`400`, `404`).
@@ -143,31 +165,36 @@ No other third-party packages are used. Polling uses the browser's standard `fet
 appointment-system/
 ├── app.js
 ├── start.command                     macOS double-click starter
-├── demo/src/                         in-browser version used for the live demo link
+├── demo/                             in-browser version used for the live demo link (npm run build:demo)
 ├── config.json                       kschema DataPath / SchemaPath
 ├── Config/Schemas/appointments.json  field rules
 ├── Data/appointments.json            created at runtime
 ├── src/
 │   ├── appointmentService.js
+│   ├── realtime.js                   WebSocket server
 │   └── routes.js
 └── Public/
     ├── index.html                    links to all pages
     ├── display.html
     ├── css/style.css
-    ├── js/api.js, js/display.js
+    ├── js/api.js, js/display.js, js/live.js, js/announce.js, js/doctorLive.js
     ├── plain/index.html, plain/doctor.js   Version A
     └── ks/index.html, ks/doctor.js         Version B
 ```
 
 ---
 
-## Known limits of this first draft
+## Known limits
 
-- Polling rather than WebSockets, so the display can lag by up to 2 seconds.
-- No sound or announcements, and no multi-screen setup (bonus features).
+- Speech voices depend on the browser and operating system. Sound needs one click per display screen (a browser rule).
+- The live demo page is not the real server: it runs in the browser, keeps data in `localStorage`, and tabs talk through `BroadcastChannel`, so it only syncs tabs of the same browser.
 - `/node_modules` is served publicly so Version B can load its packages. That's fine on a local machine; a production build would bundle only the needed files.
 - kschema writes the whole file on each change. That's fine for one clinic's queue, but not for many users at once.
 
 ## Screenshots
 
 See `screenshots/`: `doctor-plain.png`, `doctor-keshavsoft.png`, `display.png`.
+
+---
+
+For any queries, please don't contact Rishab Jain.

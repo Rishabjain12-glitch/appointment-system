@@ -1,5 +1,7 @@
 // Stand-in for the Node server: same rules as src/appointmentService.js,
 // but records live in this browser's storage instead of Data/appointments.json.
+import { send } from "./liveLocal.js";
+
 const KEY = "appointment-demo-v1";
 const STATUSES = ["Waiting", "Called", "Completed"];
 let memory = null; // used when browser storage is unavailable
@@ -11,13 +13,14 @@ function load() {
 function save(rows) {
     memory = rows;
     try { localStorage.setItem(KEY, JSON.stringify(rows)); } catch {}
+    send({ type: "changed" }); // tell the other tabs right away (the demo's "WebSocket")
 }
 function seed() {
     const t = Date.now();
     const at = (m) => new Date(t - m * 60000).toISOString();
     const rows = [
         { pk: 1, name: "Asha Verma", mobile: "9876543210", status: "Completed", createdAt: at(30), updatedAt: at(12) },
-        { pk: 2, name: "Ravi Kumar", mobile: "9123456780", status: "Called", createdAt: at(25), updatedAt: at(10) },
+        { pk: 2, name: "Ravi Kumar", mobile: "9123456780", status: "Called", createdAt: at(25), updatedAt: at(10), calledAt: at(10) },
         { pk: 3, name: "Meera Nair", mobile: "9988776655", status: "Waiting", createdAt: at(20), updatedAt: at(20) }
     ];
     save(rows);
@@ -49,13 +52,18 @@ export function updateStatus(pkIn, status) {
     const rows = load();
     const i = rows.findIndex((r) => r.pk === pk);
     if (i < 0) fail(404, `Appointment ${pk} not found`);
-    rows[i] = { ...rows[i], status, updatedAt: new Date().toISOString() };
+    const time = new Date().toISOString();
+    rows[i] = { ...rows[i], status, updatedAt: time };
+    if (status === "Called") rows[i].calledAt = time; // same rule as the real server
     save(rows);
     return rows[i];
 }
 
 export function getDisplayState() {
-    const newest = [...load()].sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
-    const view = (a) => a && { pk: a.pk, name: a.name, status: a.status, updatedAt: a.updatedAt };
-    return { current: view(newest.find((a) => a.status === "Called")) ?? null, latest: view(newest[0]) ?? null };
+    const all = load();
+    const newestFirst = (key) => (a, b) => String(b[key] ?? "").localeCompare(String(a[key] ?? ""));
+    const view = (a) => a && { pk: a.pk, name: a.name, status: a.status, updatedAt: a.updatedAt, calledAt: a.calledAt ?? null };
+    const called = all.filter((a) => a.status === "Called").sort(newestFirst("calledAt"));
+    const latest = [...all].sort(newestFirst("updatedAt"))[0];
+    return { current: view(called[0]) ?? null, latest: view(latest) ?? null };
 }

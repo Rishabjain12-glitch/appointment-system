@@ -4,15 +4,18 @@ import express from "express";
 import * as service from "./appointmentService.js";
 
 // Runs a service function and turns its result (or error) into a JSON response.
-const respond = (res, work, okStatus = 200) => {
+// `afterSuccess` runs only when the work succeeded (used to notify live screens).
+const respond = (res, work, okStatus = 200, afterSuccess = () => {}) => {
     try {
-        res.status(okStatus).json(work());
+        const result = work();
+        res.status(okStatus).json(result);
+        afterSuccess(result);
     } catch (err) {
         res.status(err.status ?? 500).json({ error: err.message });
     }
 };
 
-export default function setupRoutes(app, root) {
+export default function setupRoutes(app, root, realtime) {
     app.use(express.json()); // turns JSON request bodies into req.body
 
     // Pages, CSS and browser JS.
@@ -26,11 +29,14 @@ export default function setupRoutes(app, root) {
         respond(res, () => service.listAppointments()));
 
     app.post("/api/appointments", (req, res) =>
-        respond(res, () => service.registerAppointment(req.body), 201));
+        respond(res, () => service.registerAppointment(req.body), 201,
+            () => realtime.publish()));
 
     app.patch("/api/appointments/:pk/status", (req, res) =>
-        respond(res, () => service.updateStatus(req.params.pk, req.body?.status)));
+        respond(res, () => service.updateStatus(req.params.pk, req.body?.status), 200,
+            () => realtime.publish()));
 
+    // Kept as a fallback: used while a WebSocket is not connected.
     app.get("/api/display", (req, res) =>
         respond(res, () => service.getDisplayState()));
 }

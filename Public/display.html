@@ -22,9 +22,19 @@
     <main>
         <div class="now-label">Now calling</div>
         <div id="now"><p class="now-empty">Loading…</p></div>
+        <p id="caption" class="caption"></p>
         <div id="latest"></div>
-        <p id="live" class="live">Live — updates every 2 seconds</p>
+
+        <div class="sound-row">
+            <button id="sound" class="primary" type="button">Enable announcements</button>
+            <button id="test-sound" class="btn" type="button" hidden>Test sound</button>
+        </div>
+        <p id="sound-hint" class="muted small">Browsers only play sound after a click, so tap the button once on this screen.</p>
+
+        <p id="live" class="live">Connecting…</p>
+        <p id="screen-label" class="muted small"></p>
     </main>
+    <footer class="site-footer">For any queries, please don't contact Rishab Jain.</footer>
     <script type="module" src="/js/display.js"></script>
 </body>
 </html>

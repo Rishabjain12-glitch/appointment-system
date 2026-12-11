@@ -1,11 +1,14 @@
 // Entry point: prepares storage, wires routes, starts the web server.
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import express from "express";
 import { kschema } from "@keshavsoft/kschema";
 
 import config from "./config.json" with { type: "json" };
 import setupRoutes from "./src/routes.js";
+import { attachRealtime } from "./src/realtime.js";
+import { getDisplayState } from "./src/appointmentService.js";
 
 const ROOT = import.meta.dirname; // folder of this file, so `node` works from anywhere
 
@@ -20,12 +23,16 @@ fs.mkdirSync(dataPath, { recursive: true });
 kschema.loadConfig({ DataPath: dataPath, SchemaPath: schemaPath });
 
 const app = express();
-setupRoutes(app, ROOT);
+
+// Express and WebSocket share one HTTP server (same port).
+const server = http.createServer(app);
+const realtime = attachRealtime(server, getDisplayState);
+setupRoutes(app, ROOT, realtime);
 
 const PORT = Number(process.env.PORT) || 3000;
-app.listen(PORT, () => {
+server.listen(PORT, () => {
     console.log(`Server running:          http://localhost:${PORT}`);
     console.log(`  Doctor (plain HTML):   http://localhost:${PORT}/plain/`);
     console.log(`  Doctor (KeshavSoft UI): http://localhost:${PORT}/ks/`);
-    console.log(`  Display screen:        http://localhost:${PORT}/display.html`);
+    console.log(`  Display screen:        http://localhost:${PORT}/display.html   (open as many as you like)`);
 });

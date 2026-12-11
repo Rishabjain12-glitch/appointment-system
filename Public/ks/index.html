@@ -54,6 +54,11 @@
     <main>
         <h1>Doctor</h1>
         <p class="subtitle">Version B — table built with KeshavSoft json-to-dom-table.</p>
+        <p class="live-row">
+            <span id="live-dot" class="dot"></span><span id="live-text">Connecting…</span>
+            <span class="sep">·</span><span id="screens-text">No display screens connected</span>
+            <span class="sep">·</span><a href="/display.html" target="_blank" rel="noopener">Open another display screen</a>
+        </p>
         <section class="card">
             <h2>Register a patient</h2>
             <form id="register-form" class="form-row" autocomplete="off">
@@ -74,6 +79,7 @@
             <div id="list" class="table-wrap"></div>
         </section>
     </main>
+    <footer class="site-footer">For any queries, please don't contact Rishab Jain.</footer>
     <script type="module" src="/ks/doctor.js"></script>
 </body>
 </html>

@@ -2,6 +2,7 @@
 // The import map in index.html tells the browser where "json-to-dom-table" lives.
 import { Table } from "json-to-dom-table";
 import { api, setupRegisterForm } from "/js/api.js";
+import { startDoctorLive } from "/js/doctorLive.js";
 
 const CONTAINER_ID = "list";
 const { show } = setupRegisterForm({ onRegistered: refresh });
@@ -72,3 +73,4 @@ async function refresh() {
 }
 
 refresh();
+startDoctorLive(refresh); // WebSocket: refresh whenever the server reports a change

@@ -55,23 +55,33 @@ export function updateStatus(pkFromUrl, status) {
     // kschema's update re-validates every required field, so send the full
     // record (minus pk, which it protects itself), not just the status.
     const { pk: _pk, ...rest } = existing;
-    return table().mutate.updateWithChecks(pk, { ...rest, status, updatedAt: now() });
+    const time = now();
+    const changes = { ...rest, status, updatedAt: time };
+
+    // Every press of Call is a new call. Remember when, so a display can tell
+    // a fresh call (newer calledAt) from a page refresh (same calledAt).
+    if (status === "Called") changes.calledAt = time;
+    return table().mutate.updateWithChecks(pk, changes);
 }
 
 /**
  * What the display screen needs:
- *  - current: the most recently updated appointment that is "Called"
+ *  - current: the appointment that was called most recently and is still "Called"
  *  - latest:  the most recently updated appointment of any status
- * Mobile numbers are left out on purpose: the display is public.
+ * This is read from the JSON file every time, so it survives a server restart
+ * and a browser refresh. Mobile numbers are left out: the display is public.
  */
 export function getDisplayState() {
-    const newestFirst = [...table().query.findAll()]
-        .sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+    const all = [...table().query.findAll()];
+    const newestFirst = (key) => (a, b) => String(b[key] ?? "").localeCompare(String(a[key] ?? ""));
 
-    const publicView = (a) => a && { pk: a.pk, name: a.name, status: a.status, updatedAt: a.updatedAt };
-
-    return {
-        current: publicView(newestFirst.find((a) => a.status === "Called")) ?? null,
-        latest: publicView(newestFirst[0]) ?? null
+    const publicView = (a) => a && {
+        pk: a.pk, name: a.name, status: a.status,
+        updatedAt: a.updatedAt, calledAt: a.calledAt ?? null
     };
+
+    const called = all.filter((a) => a.status === "Called").sort(newestFirst("calledAt"));
+    const latest = [...all].sort(newestFirst("updatedAt"))[0];
+
+    return { current: publicView(called[0]) ?? null, latest: publicView(latest) ?? null };
 }
